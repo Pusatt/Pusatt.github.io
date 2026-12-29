@@ -39,14 +39,16 @@ Açılışta yalnızca logo ve dört uygulama simgesi var. Sonra her proje kendi
 
 | Bölüm | Google Play | Denenen parça |
 |---|---|---|
-| `#qrkly` | Henüz yok (`com.qrkly`), [tarayıcıda oynanıyor](https://qrkly-30b03.web.app/) | Arkada oyunun kendi haritasında dönen savaş (`qrkly-battle.mp4`, sessiz; yalnızca ekrandayken yüklenir ve oynar) |
+| `#qrkly` | Henüz yok (`com.qrkly`), [tarayıcıda oynanıyor](https://qrkly-30b03.web.app/) | Arkada oyunun kendi haritasında dönen savaş (`qrkly-battle.mp4`, sessiz; yalnızca ekrandayken yüklenir ve oynar, köşesindeki düğmeyle durur) |
 | `#fcs-timer` | `com.pusat.fcstrcubetimer` | Çalışan zamanlayıcı: basılı tut, bırak, dokun. Boşluk tuşuyla da olur |
 | `#alpus` | `com.wordbattle.word_battle`, [tarayıcıda da var](https://alpusturkce.web.app/) | Bir harfi eksik kelime bulmacası, cevabı ÇİÇEK |
 | `#chroma-bastion` | `com.fcstr.chromabastion` | Dokununca rengi geri gelen dört kale |
 
-En altta e-posta adresi ve gizlilik politikaları durur.
+En altta e-posta adresi, [Birlikte Dinle](https://pusatt.github.io/music/) (kendi reposu var: `Pusatt/music`), Pusat'ın LinkedIn sayfası ve gizlilik politikaları durur.
 
-Türkçe tarayıcı `/` adresinden `/tr/` adresine yönlenir. Biri dili elle seçerse seçimi hatırlanır (`localStorage`, `lang`).
+Açılış ekrandan çıkınca simgeler küçük bir şerit olur (`.dock`) ve hangi projede olunduğunu gösterir: geniş ekranda sağ kenarda sürekli, telefonda yalnızca yukarı kaydırınca. Şeridi `site.js` açılıştaki `.shelf` listesinden kurar, ayrıca yazılmaz.
+
+Türkçe tarayıcı `/` adresinden `/tr/` adresine yönlenir. Biri dili elle seçerse seçimi hatırlanır (`localStorage`, `lang`) ve öteki dilde aynı projeden devam eder.
 
 ## Görünüm
 
@@ -61,7 +63,7 @@ Türkçe tarayıcı `/` adresinden `/tr/` adresine yönlenir. Biri dili elle se�
 
 **Yeni uygulama eklemek:**
 1. Simgeyi 256×256 WebP olarak `assets/img/icon-….webp` adıyla koy.
-2. İki sayfada da açılıştaki `.shelf` listesine ve `<main>` içine yeni bir `<section>` ekle.
+2. İki sayfada da açılıştaki `.shelf` listesine (adı ve iki kelimelik türüyle) ve `<main>` içine yeni bir `<section>` ekle.
 3. Rengini ve düğmesini `site.css` içinde kendi başlığı altında yaz. Simge sırası dört sütunludur (`.shelf`), beşincide bunu da ayarla.
 4. İki sayfanın başındaki `description` yazılarına adını ekle.
 5. Gizlilik sayfası varsa en alttaki listeye bağla.

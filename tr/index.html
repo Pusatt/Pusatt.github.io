@@ -13,6 +13,8 @@
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="QRKLY">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="QRKLY: Pusat’ın oyunları ve uygulamaları">
   <meta property="og:description" content="QRKLY, Türkiye’den Pusat’ın kişisel projelerini yayınladığı yer: strateji oyunu Qrkly, FCS Timer, ALPUS ve Chroma Bastion.">
   <meta property="og:url" content="https://pusatt.github.io/tr/">
@@ -26,7 +28,7 @@
   <link rel="preload" href="../assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "QRKLY", "url": "https://pusatt.github.io/", "logo": "https://pusatt.github.io/assets/img/icon-512.png", "email": "qrklyy@gmail.com", "sameAs": ["https://play.google.com/store/apps/dev?id=5249058087918430944"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "QRKLY", "url": "https://pusatt.github.io/", "logo": "https://pusatt.github.io/assets/img/icon-512.png", "email": "qrklyy@gmail.com", "sameAs": ["https://play.google.com/store/apps/dev?id=5249058087918430944"], "founder": {"@type": "Person", "name": "Pusat", "sameAs": ["https://www.linkedin.com/in/m-pusat-%C3%B6z%C3%A7elik-033852297/"]}}</script>
 </head>
 <body>
 <a class="skip" href="#qrkly">Projelere geç</a>
@@ -55,13 +57,19 @@
         </g>
       </svg>
   </span></h1>
-  <nav class="in" aria-label="Projeler"><ul class="shelf"><li><a href="#qrkly"><img src="../assets/img/icon-qrkly.webp" width="256" height="256" alt="">Qrkly</a></li><li><a href="#fcs-timer"><img src="../assets/img/icon-fcs-timer.webp" width="256" height="256" alt="">FCS Timer</a></li><li><a href="#alpus"><img src="../assets/img/icon-alpus.webp" width="256" height="256" alt="">ALPUS</a></li><li><a href="#chroma-bastion"><img src="../assets/img/icon-chroma-bastion.webp" width="256" height="256" alt="">Chroma Bastion</a></li></ul></nav>
+  <nav class="in" aria-label="Projeler"><ul class="shelf">
+    <li><a href="#qrkly"><img src="../assets/img/icon-qrkly.webp" width="256" height="256" alt=""><b>Qrkly</b><span>Strateji oyunu</span></a></li>
+    <li><a href="#fcs-timer"><img src="../assets/img/icon-fcs-timer.webp" width="256" height="256" alt=""><b>FCS Timer</b><span>Küp zamanlayıcı</span></a></li>
+    <li><a href="#alpus"><img src="../assets/img/icon-alpus.webp" width="256" height="256" alt=""><b>ALPUS</b><span>Kelime oyunu</span></a></li>
+    <li><a href="#chroma-bastion"><img src="../assets/img/icon-chroma-bastion.webp" width="256" height="256" alt=""><b>Chroma Bastion</b><span>Kule savunma</span></a></li>
+  </ul></nav>
 </header>
 
 <main>
 
 <section class="qrkly" id="qrkly">
   <video class="sea" data-src="../assets/img/qrkly-battle.mp4" poster="../assets/img/qrkly-battle.webp" width="1600" height="900" muted loop playsinline preload="none" role="img" aria-label="Kalp biçimli bir adada savaş: dört küçük krallık adayı altıgen altıgen paylaşamıyor."></video>
+  <button class="still" type="button" hidden aria-label="Savaşı durdur" data-pause="Savaşı durdur" data-play="Savaşı oynat"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path/></svg></button>
   <div class="in">
     <h2><img src="../assets/img/qrkly-wordmark.webp" width="736" height="348" alt="Qrkly"></h2>
     <div class="parch">
@@ -74,9 +82,9 @@
 
 <section class="fcs" id="fcs-timer">
   <div class="in">
-    <button class="pad" type="button" aria-label="Zamanlayıcıyı dene" data-state="idle" data-idle="Buraya basılı tut, bırakınca başlar" data-hold="Basılı tut" data-ready="Bırak!" data-run="Durdurmak için dokun" data-done="Yeniden denemek için basılı tut" data-best="Yeni rekor! Bir daha için basılı tut">
+    <button class="pad" type="button" aria-describedby="cue" aria-label="Zamanlayıcıyı dene" data-state="idle" data-idle="Buraya basılı tut, bırakınca başlar" data-hold="Basılı tut" data-ready="Bırak!" data-run="Durdurmak için dokun" data-done="Yeniden denemek için basılı tut" data-best="Yeni rekor! Bir daha için basılı tut">
       <span class="time"><b>0</b><b>0</b><i>.</i><b>0</b><b>0</b></span>
-      <span class="cue">Buraya basılı tut, bırakınca başlar</span>
+      <span class="cue" id="cue">Buraya basılı tut, bırakınca başlar</span>
       <span class="scramble">D2 F2 U R2 D F R' F' R2 B' D R2 F' D2 F2 R2 D B' R' D</span>
     </button>
     <ul class="solves" aria-label="Sürelerin" aria-live="polite"></ul>
@@ -98,8 +106,8 @@
         <div class="row"><span class="t yes">Ç</span><span class="t yes">İ</span><span class="t no">L</span><span class="t yes">E</span><span class="t yes">K</span></div>
         <div class="row last"><span class="t ">Ç</span><span class="t ">İ</span><span class="t gap"></span><span class="t ">E</span><span class="t ">K</span></div>
       </div>
-      <p class="ask" role="status" data-wrong="* değil. Yeşil ve sarı harflere bak." data-right="ÇİÇEK! Bildin.">Bir harf eksik. Hangisi?</p>
-      <div class="keys" lang="tr" role="group" aria-label="Harfler"><button class="t key" type="button">L</button><button class="t key" type="button" data-right>Ç</button><button class="t key" type="button">N</button><button class="t key" type="button">Ş</button><button class="t key" type="button">Z</button></div>
+      <p class="ask" role="status" data-wrong="* olmuyor. Çİ ile başlayıp EK ile biten kelime ne?" data-right="ÇİÇEK! Bildin.">Bir harf eksik. Hangisi?</p>
+      <div class="keys" lang="tr" role="group" aria-label="Harfler"><button class="t key" type="button">R</button><button class="t key" type="button" data-right>Ç</button><button class="t key" type="button">N</button><button class="t key" type="button">Ş</button><button class="t key" type="button">Z</button></div>
     </div>
     <div class="words">
       <h2 aria-label="ALPUS"><span class="t" aria-hidden="true">A</span><span class="t" aria-hidden="true">L</span><span class="t" aria-hidden="true">P</span><span class="t" aria-hidden="true">U</span><span class="t" aria-hidden="true">S</span></h2>
@@ -120,7 +128,7 @@
       <button class="castle" type="button" aria-pressed="false" aria-label="Mor kale" style="--r: 482 / 286"><img class="grey" src="../assets/img/castle-dusk.webp" width="482" height="286" alt="" loading="lazy"><img class="lit" src="../assets/img/castle-dusk.webp" width="482" height="286" alt="" loading="lazy"></button>
   </div>
   <div class="in">
-    <p class="hint" role="status" data-some="Uyanıyor. Ötekileri de dene." data-all="Büyük Gri gitti. Şimdilik.">Rengini geri getirmek için bir kaleye dokun.</p>
+    <p class="hint" role="status" data-none="Rengini geri getirmek için bir kaleye dokun." data-some="Uyanıyor. Ötekileri de dene." data-all="Büyük Gri gitti. Şimdilik.">Rengini geri getirmek için bir kaleye dokun.</p>
     <div class="about">
       <h2><img src="../assets/img/chroma-bastion.webp" width="512" height="512" alt="Chroma Bastion" loading="lazy"></h2>
       <p>Rengini yitirmiş bir dünyada geçen, piksel çizimli bir kule savunma oyunu. Kurduğun her kule rengin bir kısmını geri getirir. Dört kule, on altı bölüm; internetsiz de oynanır.</p>
@@ -139,6 +147,10 @@
       <a class="go" href="mailto:qrklyy@gmail.com">E-posta yaz</a>
       <button class="go two" type="button" data-copy="qrklyy@gmail.com" data-done="Kopyalandı">Adresi kopyala</button>
     </div>
+    <ul class="more" aria-label="Diğer">
+      <li><a href="../music/"><img src="../assets/img/icon-birlikte-dinle.svg" width="256" height="256" alt="" loading="lazy"><span><b>Birlikte Dinle</b>Aynı şarkı, aynı anda, iki telefonda.</span></a></li>
+      <li><a href="https://www.linkedin.com/in/m-pusat-%C3%B6z%C3%A7elik-033852297/" rel="me"><img src="../assets/img/icon.svg" width="256" height="256" alt="" loading="lazy"><span><b>LinkedIn’de Pusat</b>QRKLY’nin arkasındaki kişi.</span></a></li>
+    </ul>
     <div class="foot">
       <span>© 2026 QRKLY. Bu sitede çerez ve takip yok.</span>
       <nav aria-label="Gizlilik politikaları"><ul>

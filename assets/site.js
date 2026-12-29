@@ -6,9 +6,56 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// The language somebody picks is the one they get next time.
+// ---------- Finding the way ----------
+// Once the opening is gone its icons stay at hand in a small dock, which also
+// knows which project is on the screen.
+const shelf = $('.shelf');
+const rooms = $$('main > section');
+let here = null;
+if (shelf) {
+  const dock = document.createElement('nav');
+  dock.className = 'dock';
+  dock.inert = true;
+  dock.setAttribute('aria-label', shelf.closest('nav').getAttribute('aria-label'));
+  dock.append(...$$('a', shelf).map(a => {
+    const link = document.createElement('a');
+    link.href = a.hash;
+    link.title = $('b', a).textContent;
+    link.setAttribute('aria-label', link.title);
+    link.append($('img', a).cloneNode());
+    return link;
+  }));
+  document.body.append(dock);
+
+  // Only the line across the middle of the screen counts, so one room is current at a time.
+  const spots = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) here = e.target;
+      else if (here === e.target) here = null;
+    });
+    const id = here?.id && rooms.includes(here) ? `#${here.id}` : '';
+    dock.inert = !id; // out of reach of the keyboard while there is nothing to point at
+    dock.classList.toggle('on', Boolean(id));
+    $$('a', dock).forEach(a => {
+      if (a.hash === id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  [...rooms, $('.opening'), $('#contact')].forEach(el => spots.observe(el));
+
+  // On a phone it would sit on the buttons, so it comes only when somebody scrolls back up.
+  let was = scrollY;
+  addEventListener('scroll', () => {
+    if (Math.abs(scrollY - was) < 6) return;
+    dock.classList.toggle('back', scrollY < was);
+    was = scrollY;
+  }, { passive: true });
+}
+
+// The language somebody picks is the one they get next time, at the project they were reading.
 $$('[data-lang]').forEach(a => a.addEventListener('click', () => {
   try { localStorage.setItem('lang', a.dataset.lang); } catch { /* private window */ }
+  a.hash = here && rooms.includes(here) ? here.id : '';
 }));
 
 // The crown comes down again when the logo is touched.
@@ -21,12 +68,22 @@ logo?.addEventListener('click', () => {
 
 // ---------- Qrkly: the battle is only fetched and played while it is seen ----------
 const sea = $('video.sea');
-if (sea && !calm && !navigator.connection?.saveData) {
-  new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return sea.pause();
+if (sea) {
+  const still = $('.still');
+  // Somebody who asked for less motion or less data starts with the still picture.
+  let wanted = !calm && !navigator.connection?.saveData, seen = false;
+  const act = () => {
+    still.setAttribute('aria-label', wanted ? still.dataset.pause : still.dataset.play);
+    $('path', still).setAttribute('d', wanted ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 3.5v17l13-8.5z');
+    if (!wanted || !seen) return sea.pause();
     if (!sea.src) sea.src = sea.dataset.src;
     sea.play().catch(() => { /* the still picture stays */ });
-  }, { rootMargin: '200px' }).observe(sea);
+  };
+  still.hidden = false;
+  still.addEventListener('click', () => { wanted = !wanted; act(); });
+  act();
+  // The last entry is the newest: a quick scroll can deliver several at once.
+  new IntersectionObserver(entries => { seen = entries.at(-1).isIntersecting; act(); }, { rootMargin: '200px' }).observe(sea);
 }
 
 // ---------- FCS Timer: hold, let go, tap ----------
@@ -43,6 +100,7 @@ if (pad) {
   };
   // Every figure has a place of its own, so the time stands still while it runs.
   const show = ms => {
+    time.classList.toggle('long', ms >= 60000);
     time.replaceChildren(...[...text(ms)].map(c => {
       const el = document.createElement(/\d/.test(c) ? 'b' : 'i');
       el.textContent = c;
@@ -115,6 +173,12 @@ if (pad) {
   pad.addEventListener('keydown', e => { if (key(e)) { e.preventDefault(); if (!e.repeat) press(); } });
   pad.addEventListener('keyup', e => { if (key(e)) { e.preventDefault(); release(); } });
   pad.addEventListener('blur', letGo);
+  // Like a real timer: once it runs, any key stops it, wherever the focus is.
+  document.addEventListener('keydown', e => {
+    if (pad.dataset.state !== 'run' || (e.target === pad && key(e)) || e.repeat || /^(Shift|Control|Alt|Meta|Tab)/.test(e.key)) return;
+    e.preventDefault();
+    stop();
+  });
   mix();
 }
 
@@ -149,20 +213,25 @@ const castles = $$('.castle');
 castles.forEach(c => c.addEventListener('click', () => {
   c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true');
   const hint = $('.chroma .hint');
-  const all = castles.every(x => x.getAttribute('aria-pressed') === 'true');
-  hint.textContent = all ? hint.dataset.all : hint.dataset.some;
+  const lit = castles.filter(x => x.getAttribute('aria-pressed') === 'true').length;
+  const woke = c.getAttribute('aria-pressed') === 'true';
+  hint.textContent = lit === castles.length ? hint.dataset.all : woke ? hint.dataset.some : hint.dataset.none;
 }));
 
 // ---------- The address ----------
 const copy = $('[data-copy]');
-copy?.addEventListener('click', async () => {
-  const before = copy.textContent;
-  try {
-    await navigator.clipboard.writeText(copy.dataset.copy);
+if (copy) {
+  const label = copy.textContent;
+  let back = 0;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copy);
+    } catch {
+      getSelection().selectAllChildren($('.mail'));
+      return;
+    }
     copy.textContent = copy.dataset.done;
-  } catch {
-    getSelection().selectAllChildren($('.mail'));
-    return;
-  }
-  setTimeout(() => { copy.textContent = before; }, 2200);
-});
+    clearTimeout(back);
+    back = setTimeout(() => { copy.textContent = label; }, 2200);
+  });
+}

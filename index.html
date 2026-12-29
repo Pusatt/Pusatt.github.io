@@ -20,6 +20,8 @@
   <meta name="color-scheme" content="dark">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="QRKLY">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="tr_TR">
   <meta property="og:title" content="QRKLY: games and apps by Pusat">
   <meta property="og:description" content="QRKLY is where Pusat, a developer in Türkiye, publishes personal projects: the strategy game Qrkly, FCS Timer, ALPUS and Chroma Bastion.">
   <meta property="og:url" content="https://pusatt.github.io/">
@@ -33,7 +35,7 @@
   <link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/site.js" defer></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "QRKLY", "url": "https://pusatt.github.io/", "logo": "https://pusatt.github.io/assets/img/icon-512.png", "email": "qrklyy@gmail.com", "sameAs": ["https://play.google.com/store/apps/dev?id=5249058087918430944"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "QRKLY", "url": "https://pusatt.github.io/", "logo": "https://pusatt.github.io/assets/img/icon-512.png", "email": "qrklyy@gmail.com", "sameAs": ["https://play.google.com/store/apps/dev?id=5249058087918430944"], "founder": {"@type": "Person", "name": "Pusat", "sameAs": ["https://www.linkedin.com/in/m-pusat-%C3%B6z%C3%A7elik-033852297/"]}}</script>
 </head>
 <body>
 <a class="skip" href="#qrkly">Skip to the projects</a>
@@ -62,13 +64,19 @@
         </g>
       </svg>
   </span></h1>
-  <nav class="in" aria-label="Projects"><ul class="shelf"><li><a href="#qrkly"><img src="assets/img/icon-qrkly.webp" width="256" height="256" alt="">Qrkly</a></li><li><a href="#fcs-timer"><img src="assets/img/icon-fcs-timer.webp" width="256" height="256" alt="">FCS Timer</a></li><li><a href="#alpus"><img src="assets/img/icon-alpus.webp" width="256" height="256" alt="">ALPUS</a></li><li><a href="#chroma-bastion"><img src="assets/img/icon-chroma-bastion.webp" width="256" height="256" alt="">Chroma Bastion</a></li></ul></nav>
+  <nav class="in" aria-label="Projects"><ul class="shelf">
+    <li><a href="#qrkly"><img src="assets/img/icon-qrkly.webp" width="256" height="256" alt=""><b>Qrkly</b><span>Strategy game</span></a></li>
+    <li><a href="#fcs-timer"><img src="assets/img/icon-fcs-timer.webp" width="256" height="256" alt=""><b>FCS Timer</b><span>Cube timer</span></a></li>
+    <li><a href="#alpus"><img src="assets/img/icon-alpus.webp" width="256" height="256" alt=""><b>ALPUS</b><span>Word game</span></a></li>
+    <li><a href="#chroma-bastion"><img src="assets/img/icon-chroma-bastion.webp" width="256" height="256" alt=""><b>Chroma Bastion</b><span>Tower defense</span></a></li>
+  </ul></nav>
 </header>
 
 <main>
 
 <section class="qrkly" id="qrkly">
   <video class="sea" data-src="assets/img/qrkly-battle.mp4" poster="assets/img/qrkly-battle.webp" width="1600" height="900" muted loop playsinline preload="none" role="img" aria-label="Battle on a heart-shaped island: four small kingdoms fight over it, tile by tile."></video>
+  <button class="still" type="button" hidden aria-label="Pause the battle" data-pause="Pause the battle" data-play="Play the battle"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path/></svg></button>
   <div class="in">
     <h2><img src="assets/img/qrkly-wordmark.webp" width="736" height="348" alt="Qrkly"></h2>
     <div class="parch">
@@ -81,9 +89,9 @@
 
 <section class="fcs" id="fcs-timer">
   <div class="in">
-    <button class="pad" type="button" aria-label="Try the timer" data-state="idle" data-idle="Hold here, let go to start" data-hold="Keep holding" data-ready="Let go!" data-run="Tap to stop" data-done="Hold to go again" data-best="New record! Hold to go again">
+    <button class="pad" type="button" aria-describedby="cue" aria-label="Try the timer" data-state="idle" data-idle="Hold here, let go to start" data-hold="Keep holding" data-ready="Let go!" data-run="Tap to stop" data-done="Hold to go again" data-best="New record! Hold to go again">
       <span class="time"><b>0</b><b>0</b><i>.</i><b>0</b><b>0</b></span>
-      <span class="cue">Hold here, let go to start</span>
+      <span class="cue" id="cue">Hold here, let go to start</span>
       <span class="scramble">D2 F2 U R2 D F R' F' R2 B' D R2 F' D2 F2 R2 D B' R' D</span>
     </button>
     <ul class="solves" aria-label="Your times" aria-live="polite"></ul>
@@ -105,8 +113,8 @@
         <div class="row"><span class="t yes">Ç</span><span class="t yes">İ</span><span class="t no">L</span><span class="t yes">E</span><span class="t yes">K</span></div>
         <div class="row last"><span class="t ">Ç</span><span class="t ">İ</span><span class="t gap"></span><span class="t ">E</span><span class="t ">K</span></div>
       </div>
-      <p class="ask" role="status" data-wrong="Not *. Look at the green and yellow tiles." data-right="ÇİÇEK, a flower. You got it.">One letter is missing. Which one fits?</p>
-      <div class="keys" lang="tr" role="group" aria-label="Letters"><button class="t key" type="button">L</button><button class="t key" type="button" data-right>Ç</button><button class="t key" type="button">N</button><button class="t key" type="button">Ş</button><button class="t key" type="button">Z</button></div>
+      <p class="ask" role="status" data-wrong="Not *. Which word starts with Çİ and ends with EK?" data-right="ÇİÇEK, a flower. You got it.">One letter is missing. Which one fits?</p>
+      <div class="keys" lang="tr" role="group" aria-label="Letters"><button class="t key" type="button">R</button><button class="t key" type="button" data-right>Ç</button><button class="t key" type="button">N</button><button class="t key" type="button">Ş</button><button class="t key" type="button">Z</button></div>
     </div>
     <div class="words">
       <h2 aria-label="ALPUS"><span class="t" aria-hidden="true">A</span><span class="t" aria-hidden="true">L</span><span class="t" aria-hidden="true">P</span><span class="t" aria-hidden="true">U</span><span class="t" aria-hidden="true">S</span></h2>
@@ -127,7 +135,7 @@
       <button class="castle" type="button" aria-pressed="false" aria-label="Purple castle" style="--r: 482 / 286"><img class="grey" src="assets/img/castle-dusk.webp" width="482" height="286" alt="" loading="lazy"><img class="lit" src="assets/img/castle-dusk.webp" width="482" height="286" alt="" loading="lazy"></button>
   </div>
   <div class="in">
-    <p class="hint" role="status" data-some="It’s waking up. Try the others." data-all="The Great Gray is gone. For now.">Touch a castle to bring its color back.</p>
+    <p class="hint" role="status" data-none="Touch a castle to bring its color back." data-some="It’s waking up. Try the others." data-all="The Great Gray is gone. For now.">Touch a castle to bring its color back.</p>
     <div class="about">
       <h2><img src="assets/img/chroma-bastion.webp" width="512" height="512" alt="Chroma Bastion" loading="lazy"></h2>
       <p>A pixel-art tower defense game in a world that has lost its color. Every tower you build brings some of it back. Four towers, sixteen levels, and it plays offline.</p>
@@ -146,6 +154,10 @@
       <a class="go" href="mailto:qrklyy@gmail.com">Write an email</a>
       <button class="go two" type="button" data-copy="qrklyy@gmail.com" data-done="Copied">Copy the address</button>
     </div>
+    <ul class="more" aria-label="More">
+      <li><a href="music/" hreflang="tr"><img src="assets/img/icon-birlikte-dinle.svg" width="256" height="256" alt="" loading="lazy"><span><b>Birlikte Dinle</b>One song, at the same moment, on two phones. In Turkish.</span></a></li>
+      <li><a href="https://www.linkedin.com/in/m-pusat-%C3%B6z%C3%A7elik-033852297/" rel="me"><img src="assets/img/icon.svg" width="256" height="256" alt="" loading="lazy"><span><b>Pusat on LinkedIn</b>The person behind QRKLY.</span></a></li>
+    </ul>
     <div class="foot">
       <span>© 2026 QRKLY. No cookies, no tracking on this site.</span>
       <nav aria-label="Privacy policies"><ul>
