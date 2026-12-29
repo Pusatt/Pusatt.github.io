@@ -115,6 +115,7 @@ export class Listener {
     this.edge = null;
     this.asked = 0;
     this.lags = [];
+    this.steady = false;
   }
 
   _unhush() {
@@ -207,14 +208,17 @@ export class Listener {
         if (this.steady) this._setPace(1);
         else this.steer = { from: now, at: Date.now() };
       } else this.audio.playbackRate = this._pace(off);
-    } else if (Math.abs(off) > 0.15) {
+    } else if (Math.abs(off) > 0.15 && this._pace(off) !== 1) {
       this.steer = { from: now, at: Date.now() };
       this._setPace(this._pace(off));
     }
   }
 
-  /** Tam 1'den kulağın seçemeyeceği kadar uzak; çok geride kalan biraz daha hızlanır. */
+  /** Kulağın seçemeyeceği bir hız farkı. Ses zaten zor yetişiyorsa hızlanmaz, yoksa kesilirdi. */
   _pace(off) {
+    const { currentTime, buffered } = this.audio;
+    const ready = buffered.length ? buffered.end(buffered.length - 1) - currentTime : 0;
+    if (off > 0 && ready < 1.5) return 1;
     return off > 1.5 ? 1.07 : off > 0 ? 1.03 : 0.97;
   }
 
@@ -234,7 +238,6 @@ export class Listener {
     const session = ++this.session;
     this._unhush();
     this.recheck();
-    this.steady = false;
     this._setPace(1);
     this.audio.src = this._live;
     this.audio.play().catch((err) => {
