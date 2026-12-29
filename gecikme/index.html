@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><button id=b>Başlat</button><pre id=o></pre><script type=module>
+const o=document.getElementById("o"),log=(...a)=>o.textContent+=a.join(" ")+"\n",wait=ms=>new Promise(r=>setTimeout(r,ms));
+const which=new URLSearchParams(location.search).get("v")||"yeni";
+await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener("controllerchange",r));
+const starts={};navigator.serviceWorker.addEventListener("message",e=>starts[e.data.t]=e.data);
+const {Listener}=await import(`./${which}/listen.js?v=11`);log(which,"hazır");
+b.onclick=async()=>{const mk=(p)=>{const l=new Listener(()=>{});l.go=()=>{l.t=performance.now();l.start(new URL(p+"/stream/"+"a".repeat(43),location.href).href);l.audio.onplaying=()=>log(`   ${p} ses ${Math.round(performance.now()-l.t)} ms sonra`)};return l};
+ const A=mk("hizli"),B=mk("yavas");const pos=l=>{const s=starts[new URL(l.audio.src).searchParams.get("t")];if(!s)return[0,0];const live=s.now+(Date.now()-s.wall)/1000;return[live-(s.start+l.audio.currentTime),l.audio.buffered.length?l.audio.buffered.end(l.audio.buffered.length-1)-l.audio.currentTime:-1]};
+ const row=n=>{const[a,x]=pos(A),[c,y]=pos(B);log(`${n}: canlıdan geri A ${a.toFixed(2)} (tampon ${x.toFixed(2)}, hız ${A.audio.playbackRate}) B ${c.toFixed(2)} (tampon ${y.toFixed(2)}, hız ${B.audio.playbackRate}) fark ${(a-c).toFixed(2)}`)};
+ A.go();await wait(1700);B.go();for(let i=1;i<=6;i++){await wait(5000);row(i*5+" sn")}
+ const c0=A.audio.currentTime;A.audio.currentTime=c0+2;await wait(300);log("ileri sarma",(A.audio.currentTime-c0).toFixed(2),"aranabilir",A.audio.seekable.length?A.audio.seekable.end(0):"yok");
+ log("ağ 6 sn kesildi");navigator.serviceWorker.controller.postMessage({stall:1,ms:6000});for(let i=1;i<=9;i++){await wait(5000);row("kesinti +"+i*5)}
+ if(A.jump){A.hush();B.hush();log("sus: muted",A.audio.muted,B.audio.muted);await wait(500);A.t=B.t=performance.now();A.jump();B.jump();await wait(3000);row("atla +3");for(let i=1;i<=4;i++){await wait(5000);row("atla +"+(3+i*5))}}
+ log("BİTTİ")};
+</script>
