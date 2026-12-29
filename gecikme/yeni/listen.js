@@ -14,6 +14,7 @@ const RETRY = [1500, 3000, 6000, 10_000, 10_000, 10_000, 20_000, 30_000]; // uzu
 const SILENT_FOR = 15_000; // bu kadar süre ilerlemezse bağlantı ölmüştür
 const TOO_LATE = 10; // canlıdan bu kadar geri kalan yeniden bağlanır; azı duyulmadan hızlanarak kapatılır
 const LAG = 4; // iki cihaz da canlıyı bu kadar saniye geriden çalar: hem aynı yerdedirler hem kısa kopmada ses kesilmez
+const ASK_EVERY = 15_000;
 const ANSWER_IN = 8000; // komut verildi ama sunucudan ses çıkmadıysa susmayı bırak
 
 export class Listener {
@@ -30,6 +31,8 @@ export class Listener {
     this.last = 0; // en son görülen çalma yeri ve zamanı
     this.since = 0;
     this.hushed = 0;
+    this.edge = null; // sunucunun bu bağlantıya kaç saniyelik ses verdiği ve bunu ne zaman söylediği
+    this.asked = 0;
     this.lags = [];
     this.steer = null; // hızı değiştirmeye başlarkenki gecikme ve zaman
     this.steady = false; // bu tarayıcıda hız gecikmeyi değiştirmiyor, dokunma
@@ -96,7 +99,7 @@ export class Listener {
   settle() {
     if (!this.audio?.muted) return;
     clearTimeout(this.hushed);
-    this.hushed = setTimeout(() => this._unhush(), (Math.min(this._lag(), TOO_LATE) + 2) * 1000);
+    this.hushed = setTimeout(() => this._unhush(), ((this._lag() ?? LAG) + 2) * 1000);
   }
 
   /** Sunucu yeni sese geçti: eski tamponu bırakıp yeni sesin başından bağlanır. */
@@ -105,6 +108,13 @@ export class Listener {
     if (document.hidden && isIOS()) return; // kilitli iPhone'da çalan sese dokunma, yenisi arkasından gelir
     this.failures = 0;
     this._connect(this.state);
+  }
+
+  /** Sunucu yeni sesi peşin göndermiş olabilir: ne kadar geride olunduğu yeniden sorulur. */
+  recheck() {
+    this.edge = null;
+    this.asked = 0;
+    this.lags = [];
   }
 
   _unhush() {
@@ -154,16 +164,33 @@ export class Listener {
       this._failed();
       return;
     }
-    if (this.state !== "playing") return;
+    if (this.state !== "playing" || tagStream(this.url, "") === this.url) return;
+    if (Date.now() - this.asked > ASK_EVERY) this._askEdge();
     const lag = this._lag();
     if (lag > TOO_LATE) this._connect("playing");
-    else if (tagStream(this.url, "") !== this.url) this._keepPace(lag);
+    else if (lag !== null) this._keepPace(lag);
   }
 
-  /** Canlının kaç saniye gerisinde çalıyor: gelmiş ama henüz çalınmamış ses. */
+  /** Sunucunun son ürettiği sesin kaç saniye gerisinde çalıyor. Bilinmiyorsa null. */
   _lag() {
-    const { currentTime, buffered } = this.audio;
-    return buffered.length ? Math.max(0, buffered.end(buffered.length - 1) - currentTime) : 0;
+    if (!this.edge) return null;
+    const lag = this.edge.seconds + (performance.now() - this.edge.at) / 1000 - this.audio.currentTime;
+    return lag > 0 && lag < 60 ? lag : null;
+  }
+
+  /** Tarayıcı ne kadar geride olduğunu bilmez (audio.buffered yalnızca çözdüğü kadarını gösterir), sunucu bilir. */
+  async _askEdge() {
+    this.asked = Date.now();
+    const session = this.session;
+    const from = performance.now();
+    try {
+      const { search } = new URL(this._live);
+      const reply = await fetch(`${this.url}/burada${search}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+      const seconds = Number(reply.headers.get("content-type")?.includes("json") && (await reply.json()).seconds);
+      const to = performance.now();
+      if (session !== this.session || !(seconds > 0) || to - from > 1500) return;
+      this.edge = { seconds, at: (from + to) / 2 };
+    } catch { /* bir dahakine */ }
   }
 
   /** Geride ya da önde kalan cihaz, tonu değişmeden yüzde birkaç hızlanıp yavaşlayarak diğerinin yerine gelir. */
@@ -201,7 +228,7 @@ export class Listener {
     this._live = `${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`;
     const session = ++this.session;
     this._unhush();
-    this.lags = [];
+    this.recheck();
     this.steady = false;
     this._setPace(1);
     this.audio.src = this._live;
