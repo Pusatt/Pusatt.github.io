@@ -6,8 +6,8 @@
  * state: "off", "connecting", "playing", "retrying" (ses gelmedi, yeniden deneniyor),
  *        "waiting" (yayın uykuda ya da link yenileniyor), "held" (telefon ya da başka uygulama duraklattı)
  */
-import { storage } from "./storage.js?v=11";
-import { isIOS, tagStream } from "./utils.js?v=11";
+import { storage } from "./storage.js?v=12";
+import { isIOS, tagStream } from "./utils.js?v=12";
 
 const PAGE = Math.random().toString(36).slice(2, 8) || "0"; // aynı cihazdaki iki sekme birbirini kapatmasın
 const RETRY = [1500, 3000, 6000, 10_000, 10_000, 10_000, 20_000, 30_000]; // uzun kesintide telefon boşuna çalışmasın
@@ -201,16 +201,21 @@ export class Listener {
     const off = now - LAG;
     if (this.steer) {
       const { from, at } = this.steer;
-      if (Math.abs(off) < 0.1 || (from > LAG) !== (off > 0)) this._setPace(1);
+      if (Math.abs(off) < 0.05 || (from > LAG) !== (off > 0)) this._setPace(1);
       else if (Date.now() - at > 20_000) {
         this.steady = Math.abs(now - from) < 0.3;
         if (this.steady) this._setPace(1);
         else this.steer = { from: now, at: Date.now() };
-      }
-    } else if (Math.abs(off) > 0.3) {
+      } else this.audio.playbackRate = this._pace(off);
+    } else if (Math.abs(off) > 0.15) {
       this.steer = { from: now, at: Date.now() };
-      this._setPace(off > 2 ? 1.07 : off > 0 ? 1.04 : 0.96);
+      this._setPace(this._pace(off));
     }
+  }
+
+  /** Tam 1'den kulağın seçemeyeceği kadar uzak; çok geride kalan biraz daha hızlanır. */
+  _pace(off) {
+    return off > 1.5 ? 1.07 : off > 0 ? 1.03 : 0.97;
   }
 
   _setPace(rate) {
