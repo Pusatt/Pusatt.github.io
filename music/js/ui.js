@@ -1,8 +1,8 @@
 import {
-  DEFAULT_KBPS, buildVlcHref, canShareToTermux, dataFacts, explainTrackError, formatClock, formatDuration,
+  DEFAULT_KBPS, buildVlcHref, dataFacts, explainTrackError, formatClock, formatDuration,
   isAndroid, isIOS, isLocalLink, isRecentServer, readBitrate, sharperThumb,
-} from "./utils.js?v=7";
-import { playsHere } from "./listen.js?v=7";
+} from "./utils.js?v=8";
+import { playsHere } from "./listen.js?v=8";
 
 export const $ = (id) => document.getElementById(id);
 
@@ -71,15 +71,10 @@ export function showToast(message, { error = false, action = null, label = "Geri
 
 // ==================== YAYININ DURUMU ====================
 
-export const PASTE_IN_TERMUX = "Termux'u uygulamalarından aç, ekrana uzun bas, Paste'i seç ve Enter'a bas.";
-
-/** Düğmenin ne yapacağı. Sayfa Termux'u kendisi açamaz, Android izin vermiyor; en kısa yol paylaşma menüsü. */
-function whereToStart(server) {
-  // 1.4'ten beri Termux'u açmak da yetiyor.
-  const alone = isRecentServer(server, 4) ? " Termux'u kendin açman da yeter." : "";
-  if (canShareToTermux(server)) return `Düğme komutu kopyalar, açılan menüde Termux'a dokununca yayın başlar.${alone}`;
-  if (isAndroid()) return `Düğme komutu kopyalar. ${PASTE_IN_TERMUX}${alone}`;
-  return `Düğme komutu kopyalar. Sunucu telefonunda Termux'a yapıştır.${isRecentServer(server, 4) ? " Orada Termux'u açman da yeter." : ""}`;
+function howToStart() {
+  return isAndroid()
+    ? "Komut kopyalanır. Play Store'da Aç'a dokun, Termux'ta yapıştır."
+    : "Komutu kopyala, sunucu telefonunda Termux'a yapıştır.";
 }
 
 export function renderServer(room, streamUrl, listener) {
@@ -102,11 +97,11 @@ export function renderServer(room, streamUrl, listener) {
   $("server-desc").textContent = {
     live: "İşin bitince uykuya al, yayını yine buradan başlatırsın. Kapatırsan sohbet silinir ve yeniden açmak için Termux gerekir.",
     standby: "Yayın uykuda. Başlatınca ya da bir şarkı ekleyince birkaç saniyede açılır.",
-    offline: `Sunucu kapalı. ${whereToStart(server)}`,
+    offline: `Sunucu kapalı. ${howToStart()}`,
   }[mode];
 
   // Yalnızca kopyalayabildiği yerde düğme "başlat" demez.
-  const startLabel = mode === "offline" && !canShareToTermux(server) ? "Başlatma komutunu kopyala" : "Yayını başlat";
+  const startLabel = mode === "offline" && !isAndroid() ? "Başlatma komutunu kopyala" : "Yayını başlat";
   for (const id of ["btn-start", "btn-sheet-start"]) {
     $(id).textContent = startLabel;
     $(id).disabled = !connected || Boolean(pending);
@@ -344,7 +339,7 @@ export function renderNowPlaying(room) {
     added = current.addedBy ? `${current.addedBy} ekledi` : "";
   } else if (mode === "offline") {
     title = queue.length ? `${queue.length} şarkı bekliyor` : "Yayın şu an kapalı";
-    meta = whereToStart(room.server);
+    meta = howToStart();
   } else if (mode === "standby") {
     title = queue.length ? `${queue.length} şarkı bekliyor` : "Yayın dinleniyor";
     meta = "Yayını başlat ya da bir şarkı ekle, birkaç saniyede açılır.";

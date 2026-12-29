@@ -1,14 +1,14 @@
-import { Listener, playsHere } from "./listen.js?v=7";
-import { RoomClient, formatFirebaseError } from "./firebase.js?v=7";
-import { isValidFirebaseConfig, resolveFirebaseConfig, storage } from "./storage.js?v=7";
+import { Listener, playsHere } from "./listen.js?v=8";
+import { RoomClient, formatFirebaseError } from "./firebase.js?v=8";
+import { isValidFirebaseConfig, resolveFirebaseConfig, storage } from "./storage.js?v=8";
 import {
-  $, PASTE_IN_TERMUX, renderChat, renderData, renderHere, renderNowPlaying, renderProgress, renderQueue,
+  $, renderChat, renderData, renderHere, renderNowPlaying, renderProgress, renderQueue,
   renderServer, renderTrackError, setGlow, showToast, shownElapsed,
-} from "./ui.js?v=7";
+} from "./ui.js?v=8";
 import {
-  ROOM_KEY_RE, TERMUX_COMMANDS, canShareToTermux, copyNow, copyText, fetchYouTubeMeta, getServerMode, isAndroid,
-  maskSecret, parseMediaInput, readBitrate, shareStartToTermux, sortQueueEntries,
-} from "./utils.js?v=7";
+  ROOM_KEY_RE, TERMUX_COMMANDS, copyNow, copyText, fetchYouTubeMeta, getServerMode, isAndroid,
+  maskSecret, parseMediaInput, openTermuxPage, readBitrate, sortQueueEntries,
+} from "./utils.js?v=8";
 
 const client = new RoomClient();
 const listener = new Listener(() => { refresh(); minding(); });
@@ -355,25 +355,20 @@ function minding() {
 const SILENT = "Sunucudan yanıt gelmedi. Termux'ta hâlâ çalıştığından emin ol.";
 
 async function startStream() {
-  if (room.mode === "offline") return startServer();
+  if (room.mode === "offline") return copyCommand("start");
   if (await send("wake", () => client.wake(), { until: 20_000, late: SILENT })) $("server-sheet").close();
 }
 
+/** Komutu kopyalar, Android'de ardından Termux'un Play Store sayfasını açar. Kopyalanamazsa sayfadan çıkmaz. */
 async function copyCommand(kind) {
   const command = TERMUX_COMMANDS[kind];
-  if (!(await copyText(command))) showToast(`Kopyalanamadı. Komut: ${command}`, { error: true });
-  else showToast(isAndroid() ? `Komut kopyalandı. ${PASTE_IN_TERMUX}` : "Komut kopyalandı. Sunucu telefonunda, Termux'ta yapıştır.", { long: true });
-}
-
-async function startServer() {
-  if (!canShareToTermux(room.server)) return copyCommand("start");
-  // Komut her durumda panoda olsun: menüde Termux yoksa ya da vazgeçilirse yapıştırmak yeter.
-  const copied = copyNow(TERMUX_COMMANDS.start);
-  if (await shareStartToTermux()) {
-    showToast(`Termux'u seçtiysen yayın birazdan başlar.${copied ? " Başlamazsa komut panonda, Termux'ta yapıştır." : ""}`, { long: true });
-  } else if (copied) {
-    showToast(`Komut kopyalandı. ${PASTE_IN_TERMUX}`, { long: true });
-  } else await copyCommand("start");
+  if (!copyNow(command) && !(await copyText(command))) {
+    return showToast(`Kopyalanamadı. Komut: ${command}`, { error: true });
+  }
+  showToast(isAndroid()
+    ? "Komut kopyalandı. Play Store'da Aç'a dokun, Termux'ta yapıştır."
+    : "Komut kopyalandı. Sunucu telefonunda, Termux'ta yapıştır.", { long: true });
+  if (isAndroid()) openTermuxPage();
 }
 
 // ==================== ŞARKIDA GEZİNME ====================
@@ -835,6 +830,7 @@ function bindEvents() {
   confirmFirst($("btn-forget"), "Emin misin? Bir daha dokun", forget);
 
   for (const button of document.querySelectorAll("[data-copy]")) {
+    if (isAndroid() && TERMUX_COMMANDS[button.dataset.copy]) button.textContent = "Termux'a git";
     button.addEventListener("click", () => copy(button.dataset.copy));
   }
   for (const sheet of document.querySelectorAll(".sheet")) {

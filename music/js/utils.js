@@ -292,17 +292,7 @@ export function isRecentServer(server, need = 1) {
 }
 
 /**
- * Tarayıcı yalnızca buna izin veren uygulamaları açabilir (BROWSABLE) ve Termux izin vermiyor;
- * intent: linki bu yüzden Play Store'a düşer. Termux'a ulaşan tek yol paylaşma menüsü: paylaşılan
- * linki, sunucunun kurduğu ~/bin/termux-url-opener karşılar.
- */
-export function canShareToTermux(server) {
-  return isAndroid() && isRecentServer(server) && typeof navigator.share === "function";
-}
-
-/**
- * Kopyalamayı beklemeden, dokunuşun içinde bitirir. Paylaşma menüsü dokunma iznini harcadığı için
- * komut menüden önce panoda olmalı. Odağı değiştirmez, o yüzden açık bir pencerenin içinde de çalışır.
+ * Kopyalamayı beklemeden, dokunuşun içinde bitirir: sayfadan çıkmadan önce komut panoda olmalı. Odağı değiştirmez, o yüzden açık bir pencerenin içinde de çalışır.
  */
 export function copyNow(text) {
   let done = false;
@@ -322,14 +312,13 @@ export function copyNow(text) {
   return done;
 }
 
-/** Paylaşma menüsünü açar. Bir uygulama seçildiyse true, vazgeçildiyse false. */
-export async function shareStartToTermux() {
-  try {
-    await navigator.share({ url: `${location.origin}${location.pathname}?termux=basla` });
-    return true;
-  } catch {
-    return false;
-  }
+/**
+ * Termux'un Play Store sayfasını açar, orada Aç'a dokunmak yeter. Tarayıcı yalnızca buna izin veren
+ * (BROWSABLE) uygulamaları doğrudan açabilir ve Termux izin vermiyor; bu linki Play Store'a o çevirir.
+ */
+export function openTermuxPage() {
+  window.location.href =
+    "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.termux;end";
 }
 
 // ==================== VERİ HESABI ====================
