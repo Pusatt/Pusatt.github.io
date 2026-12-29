@@ -16,6 +16,7 @@ export class Listener {
     this.url = "";
     this.failures = 0;
     this.reachable = null; // başarısızlıktan sonra: sunucu telefonuna ulaşılıyor mu
+    this.blocked = false; // tarayıcı dokunuş olmadan ses açtırmadı
     this.timer = 0;
     this.watch = 0;
     this.heldAt = 0;
@@ -34,6 +35,7 @@ export class Listener {
     this.url = url;
     this.failures = 0;
     this.reachable = null;
+    this.blocked = false;
     if (!url) {
       this._set("waiting");
       return;
@@ -42,6 +44,7 @@ export class Listener {
   }
 
   stop() {
+    this.blocked = false;
     this._drop();
     this.url = "";
     this._set("off");
@@ -125,6 +128,7 @@ export class Listener {
       if (session !== this.session || err?.name !== "NotAllowedError") return; // kalanı "error" olayına düşer
       this._drop();
       this.url = "";
+      this.blocked = true;
       this._set("off");
     });
   }

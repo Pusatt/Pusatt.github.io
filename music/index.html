@@ -15,10 +15,10 @@
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=8">
+  <link rel="stylesheet" href="./styles.css?v=9">
   <script>if(new URLSearchParams(location.search).has("sim")){Object.defineProperty(navigator,"userAgent",{value:"Android sim"});navigator.share=async d=>{document.title="PAYLAS "+d.url+" izin="+navigator.userActivation.isActive;if(new URLSearchParams(location.search).get("sim")=="iptal")throw new DOMException("x","AbortError")}};if(!new URLSearchParams(location.search).has("gate")){localStorage.setItem("birlikte_dinle_v1_nickname","Pusat");addEventListener("load",()=>setTimeout(()=>{const v=new URLSearchParams(location.search).get("do");if(v)v.split(",").forEach((id,i)=>setTimeout(()=>{const e=document.querySelector(id);if(e)e.click()},i*250))},1100));addEventListener("load",()=>{const R=new URLSearchParams(location.search).get("ring");if(!R)return;Element.prototype.setPointerCapture=()=>{};setTimeout(()=>{const b=document.getElementById("np-pen").getBoundingClientRect(),k=b.width/200,at=(p)=>{const a=p*2*Math.PI;return[b.left+(100-92*Math.sin(a))*k,b.top+(100+92*Math.cos(a))*k]},f=(t,p)=>{const[x,y]=at(p),e=document.elementFromPoint(x,y);window.hits=(window.hits||"")+e.id+" ";e.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,cancelable:true,pointerId:1,button:0}))};f("pointerdown",.39);for(let p=.4;p<=.75;p+=.05)f("pointermove",p);if(R=="hold")return;f("pointerup",.75);setTimeout(()=>{document.title=hits},50)},2200)});localStorage.setItem("birlikte_dinle_v1_room_key","ornek-oda");localStorage.setItem("birlikte_dinle_v1_auto_join","1")}else localStorage.clear()</script>
-  <script type="importmap">{"imports":{"./js/firebase.js?v=8":"./js/firebase-demo.js"}}</script>
-  <script type="module" src="./js/app.js?v=8"></script>
+  <script type="importmap">{"imports":{"./js/firebase.js?v=9":"./js/firebase-demo.js"}}</script>
+  <script type="module" src="./js/app.js?v=9"></script>
 </head>
 <body>
 
@@ -254,8 +254,8 @@
   </div>
 
   <div id="link-rows" class="rows">
-    <div class="row"><div><span>Yayın linki</span><code id="stream-url"></code><small id="stream-reach"></small></div><a id="sheet-vlc" class="text" rel="noopener">VLC'de aç</a><button type="button" class="text" data-copy="stream">Kopyala</button></div>
-    <div class="row" id="lan-row"><div><span>Yakından dinlemek için</span><code id="lan-url"></code><small>Sunucu telefonunda ya da onunla aynı Wi-Fi'da VLC ile açılır, internete çıkmaz.</small></div><a id="lan-vlc" class="text" rel="noopener noreferrer">VLC'de aç</a><button type="button" class="text" data-copy="lan">Kopyala</button></div>
+    <div class="row" id="far-row"><div><span>Yayın linki</span><code id="stream-url"></code><small id="stream-reach"></small></div><a id="sheet-vlc" class="text" rel="noopener">VLC'de aç</a><button type="button" class="text" data-copy="stream">Kopyala</button></div>
+    <div class="row" id="lan-row"><div><span>Yakından dinlemek için</span><code id="lan-url"></code><small id="lan-reach"></small></div><a id="lan-vlc" class="text" rel="noopener noreferrer">VLC'de aç</a><button type="button" class="text" data-copy="lan">Kopyala</button></div>
   </div>
 
   <details class="fold" id="no-sound">

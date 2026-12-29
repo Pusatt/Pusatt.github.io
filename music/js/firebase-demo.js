@@ -4,7 +4,7 @@ const now = () => Date.now();
 const Q = new URLSearchParams(location.search);
 const mode = Q.get("m") || "playing";
 const S = {
-  server: mode === "offline" ? { online: false, version: Q.get("v") || "1.4.0" } : { online: true, streaming: mode !== "standby", heartbeat: now() + 9e8, listeners: Number(Q.get("l") ?? 2), version: Q.get("v") || "1.4.0", bitrate: Q.get("b") || "96k 124", streamUrl: Q.get("radyo") ? Q.get("radyo") : Q.has("mp3") ? new URL("deneme.mp3", location.href).href : /lan|yok/.test(Q.get("link")) ? undefined : "https://ornek-kelime-dizisi-burada.trycloudflare.com/Zk3vQ0m8sYp1LxT7cRw2NfHd9uJbE5aGq4oViK6tMXy", lanUrl: Q.get("link") === "yok" ? undefined : "http://192.168.1.20:8000/stream" },
+  server: mode === "offline" ? { online: false, version: Q.get("v") || "1.4.0" } : { online: true, streaming: mode !== "standby", heartbeat: now() + 9e8, listeners: Number(Q.get("l") ?? 2), version: Q.get("v") || "1.4.0", bitrate: Q.get("b") || "96k 124", streamUrl: Q.get("radyo") ? Q.get("radyo") : Q.has("mp3") ? new URL("deneme.mp3", location.href).href : /lan|yok/.test(Q.get("link")) ? undefined : "https://ornek-kelime-dizisi-burada.trycloudflare.com/Zk3vQ0m8sYp1LxT7cRw2NfHd9uJbE5aGq4oViK6tMXy", lanUrl: Q.get("link") === "yok" ? undefined : Q.has("loop") ? "http://127.0.0.1:8000/stream" : "http://192.168.1.20:8000/stream" },
   player: { state: mode === "standby" ? "standby" : mode === "idle" ? "idle" : mode === "loading" ? "loading" : mode, elapsed: 83, updatedAt: now(), current: /idle|standby|offline/.test(mode) ? null : { id: "x", title: "Rick Astley - Never Gonna Give You Up (Official Video)", uploader: "Rick Astley", addedBy: "Pusat", duration: 213, thumbnail: T("dQw4w9WgXcQ") } },
   control: { paused: mode === "paused" },
   queue: mode === "idle" ? null : {
@@ -20,6 +20,7 @@ const S = {
 let H = {};
 const emit = (k) => ({ server: H.onServer, player: H.onPlayer, control: H.onControl, queue: H.onQueue, lastError: H.onError, chat: H.onChat })[k]?.(structuredClone(S[k]));
 let n = 10;
+if (Q.get("sonra")) setTimeout(() => { S.server.streamUrl = Q.get("sonra"); emit("server"); }, 14000);
 if (Q.has("yeni")) setTimeout(() => { S.server.streamUrl += "?iki"; emit("server"); }, 9000);
 export class RoomClient {
   uid = "a"; now() { return Date.now(); }

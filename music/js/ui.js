@@ -1,8 +1,8 @@
 import {
   DEFAULT_KBPS, buildVlcHref, dataFacts, explainTrackError, formatClock, formatDuration,
-  isAndroid, isIOS, isLocalLink, isRecentServer, readBitrate, sharperThumb,
-} from "./utils.js?v=8";
-import { playsHere } from "./listen.js?v=8";
+  isAndroid, isIOS, isLocalLink, isOwnDevice, isRecentServer, readBitrate, sharperThumb,
+} from "./utils.js?v=9";
+import { playsHere } from "./listen.js?v=9";
 
 export const $ = (id) => document.getElementById(id);
 
@@ -120,7 +120,7 @@ const LISTEN = {
   connecting: "Bağlanıyor…",
   playing: "Sesi kapat",
   retrying: "Sesi kapat",
-  waiting: "Sesi kapat",
+  waiting: "Vazgeç",
   held: "Dinlemeye dön",
 };
 
@@ -129,18 +129,33 @@ const NO_LINK = {
   sinir: "Cloudflare şu an yeni internet linki vermiyor, sunucu birkaç dakikada bir yeniden deniyor.",
   kopuk: "İnternet linki alınamadı, sunucu yeniden deniyor.",
 };
-const NEARBY = "Sunucu telefonunda ya da aynı Wi-Fi'da VLC ile açılır.";
+
+/** Bu cihazın internet linki olmadan da deneyebileceği adres. 127.0.0.1 yalnızca sunucu telefonunda işe yarar. */
+function nearbyLink(server) {
+  const url = isHttpUrl(server?.lanUrl) ? server.lanUrl : "";
+  return isOwnDevice(url) && !isAndroid() ? "" : url;
+}
+
+function nearbyHint(server) {
+  const url = nearbyLink(server);
+  if (!url) return "";
+  if (isOwnDevice(url)) return " Sunucu bu telefondaysa VLC ile dinleyebilirsin.";
+  return isAndroid() || isIOS() ? " Sunucu telefonunda ya da aynı Wi-Fi'da VLC ile açılır."
+    : " Bu bilgisayar sunucu telefonuyla aynı Wi-Fi'daysa yandaki düğmeyle açılır.";
+}
 
 /** Ses neden yok ve ne yapmalı? Söylenecek bir şey yoksa boş. */
 function whySilent({ mode, player, control, server, connected, linkLate }, streamUrl, listener) {
-  const { state, failures, reachable } = listener;
+  const { state, reachable } = listener;
   if (mode !== "live") return state === "off" ? "" : "Yayın kapalı. Açılınca ses kendiliğinden gelir.";
-  if (!isHttpUrl(streamUrl)) return "Dinleme linki hazırlanıyor, bir dakika kadar sürebilir.";
-  if (isLocalLink(streamUrl) && !playsHere(streamUrl)) {
+  if (!playsHere(streamUrl)) {
+    if (isHttpUrl(streamUrl) && !isLocalLink(streamUrl)) return ""; // ayarlardan elle verilmiş link
     if (!isRecentServer(server, 3)) return "Ses şimdilik yalnızca sunucu telefonuyla aynı Wi-Fi'da açılır. Her yerden dinlemek için sunucu telefonunu bir kez güncelle.";
     const reason = NO_LINK[readBitrate(server).trouble] || (linkLate ? NO_LINK.kopuk : "");
-    return reason ? `${reason} ${NEARBY}` : "Her yerden açılan link hazırlanıyor, bir dakika kadar sürebilir.";
+    if (reason) return `${reason}${nearbyHint(server)}`;
+    return `İnternet linki hazırlanıyor, birkaç dakika sürebilir. ${state === "off" ? "Dinle'ye bas, gelince" : "Gelince"} ses kendiliğinden açılır.`;
   }
+  if (listener.blocked) return "Tarayıcı sesi kendiliğinden açtırmadı. Dinle'ye bir daha bas.";
   if (state === "off" || state === "connecting") return "";
   if (state === "held") return "Ses duraklatıldı. Dinlemeye dönünce şu anki yerden devam eder.";
   if (state === "retrying") {
@@ -148,7 +163,8 @@ function whySilent({ mode, player, control, server, connected, linkLate }, strea
     if (!stuck(listener)) return "Ses gelmedi, yeniden bağlanılıyor…";
     if (reachable) return "Sunucu telefonuna ulaşılıyor ama ses gelmiyor. Düzelmezse Yayın bölümünden uykuya alıp yeniden başlat.";
     // Oda sunucudan haber alıyorsa kopan telefon değil, dinleme linkinin yoludur.
-    return `İnternet linki açılmıyor, yeniden deneniyor.${server?.lanUrl ? ` ${NEARBY}` : ""}`;
+    if (isAndroid() || isIOS()) return `Bu telefon internet linkine ulaşamıyor, yeniden deneniyor.${nearbyHint(server)}`;
+    return "Bu bilgisayar internet linkine ulaşamıyor, yeniden deneniyor. Linki sekmede açarsan tarayıcı nedenini gösterir.";
   }
   if (control?.paused || player?.state === "paused") return "Şarkı duraklatıldığı için ses yok.";
   if (!player?.current && player?.state !== "loading") return "Bağlısın. Sıraya şarkı eklenince ses gelir.";
@@ -165,37 +181,41 @@ function setVlcLink(link, url) {
 }
 
 function renderListen(room, streamUrl, listener) {
-  const valid = isHttpUrl(streamUrl);
-  const here = valid && playsHere(streamUrl);
+  const here = playsHere(streamUrl);
   const live = room.mode === "live";
-  const near = isHttpUrl(room.server?.lanUrl) ? room.server.lanUrl : "";
   const phone = isAndroid() || isIOS();
-  // Kapalı ya da uykudaki yayına bağlanılamaz; düğme o zaman yanlış umut olur.
-  // İnternet linki tutmuyorsa yakındakiler için eski yol, yani VLC, hemen yanında çıkar.
-  const vlc = !live || !valid ? "" : !here ? streamUrl : stuck(listener) ? near : "";
-  $("listen").hidden = !(live && valid) && !listener.on;
-  $("btn-listen").hidden = !here && !listener.on;
+  const near = nearbyLink(room.server);
+  const own = isHttpUrl(streamUrl) && !here && !isLocalLink(streamUrl) ? streamUrl : ""; // elle verilmiş http linki
+  // Yandaki ikinci yol: internet linki yoksa ya da tutmuyorsa. Bilgisayarda linkin kendisi açılır, hatayı tarayıcı söyler.
+  let other = "";
+  if (live && !here) other = own || near;
+  else if (live && stuck(listener)) other = phone ? near : streamUrl;
+
+  $("listen").hidden = !live && !listener.on;
+  $("btn-listen").hidden = Boolean(own) && !listener.on;
   $("btn-listen").dataset.state = listener.state;
   setText($("listen-label"), LISTEN[listener.state]);
-  setText($("open-label"), phone || here ? "VLC'de aç" : "Dinle");
-  $("btn-open-stream").hidden = !vlc;
-  $("btn-copy-stream").hidden = !vlc || here;
-  $("btn-to-add").hidden = here && Boolean(vlc); // iki dinleme yolu yan yana sığsın; ekleme Sıra'da da var
-  setVlcLink($("btn-open-stream"), vlc);
+  setText($("open-label"), phone ? "VLC'de aç" : here ? "Sekmede aç" : "Aynı Wi-Fi'da aç");
+  $("btn-open-stream").hidden = !other;
+  $("btn-copy-stream").hidden = !own;
+  $("btn-to-add").hidden = Boolean(other) && !own; // iki dinleme yolu yan yana sığsın; ekleme Sıra'da da var
+  setVlcLink($("btn-open-stream"), other);
 
   const why = whySilent(room, streamUrl, listener);
   setText($("listen-note"), why);
   $("listen-note").hidden = !why;
 
-  $("link-rows").hidden = !valid;
-  setText($("stream-url"), valid ? streamUrl : "");
-  setText($("stream-reach"), !valid ? ""
-    : isLocalLink(streamUrl) ? "Yalnızca sunucu telefonunda ya da onunla aynı Wi-Fi'da çalışır."
-    : streamUrl === room.server?.streamUrl ? "Her yerden çalışır. Linki bilen herkes müziği dinleyebilir ama odaya giremez." : "");
-  $("sheet-vlc").hidden = !(live && valid && phone);
-  setVlcLink($("sheet-vlc"), live && valid ? streamUrl : "");
-  $("lan-row").hidden = !near || near === streamUrl;
+  const far = here || own ? streamUrl : "";
+  $("link-rows").hidden = !far && !near;
+  $("far-row").hidden = !far;
+  setText($("stream-url"), far);
+  setText($("stream-reach"), far && far === room.server?.streamUrl ? "Her yerden çalışır. Linki bilen herkes müziği dinleyebilir ama odaya giremez." : "");
+  $("sheet-vlc").hidden = !(live && far && phone);
+  setVlcLink($("sheet-vlc"), live ? far : "");
+  $("lan-row").hidden = !near;
   setText($("lan-url"), near);
+  setText($("lan-reach"), isOwnDevice(near) ? "Yalnızca sunucu telefonunun kendisinde VLC ile açılır."
+    : "Sunucu telefonunda ya da onunla aynı Wi-Fi'da VLC ile açılır, internete çıkmaz.");
   $("lan-vlc").hidden = !(live && phone);
   setVlcLink($("lan-vlc"), near);
 }

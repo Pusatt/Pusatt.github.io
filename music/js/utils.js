@@ -367,6 +367,11 @@ export function isLocalLink(url) {
   return a === 10 || a === 127 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
 }
 
+/** Adres "bu cihazın kendisi" mi? Sunucu telefonundan başka yerde hiçbir zaman açılmaz. */
+export function isOwnDevice(url) {
+  return /^https?:\/\/127\./i.test(String(url || ""));
+}
+
 /** YouTube kapağının daha net hali (kenarlarında siyah bant olur, sayfa keser). Başka site: null. */
 export function sharperThumb(url) {
   const id = String(url || "").match(/^https:\/\/i\.ytimg\.com\/vi\/([A-Za-z0-9_-]{11})\//)?.[1];

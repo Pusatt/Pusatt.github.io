@@ -1,14 +1,14 @@
-import { Listener, playsHere } from "./listen.js?v=8";
-import { RoomClient, formatFirebaseError } from "./firebase.js?v=8";
-import { isValidFirebaseConfig, resolveFirebaseConfig, storage } from "./storage.js?v=8";
+import { Listener, playsHere } from "./listen.js?v=9";
+import { RoomClient, formatFirebaseError } from "./firebase.js?v=9";
+import { isValidFirebaseConfig, resolveFirebaseConfig, storage } from "./storage.js?v=9";
 import {
   $, renderChat, renderData, renderHere, renderNowPlaying, renderProgress, renderQueue,
   renderServer, renderTrackError, setGlow, showToast, shownElapsed,
-} from "./ui.js?v=8";
+} from "./ui.js?v=9";
 import {
   ROOM_KEY_RE, TERMUX_COMMANDS, copyNow, copyText, fetchYouTubeMeta, getServerMode, isAndroid,
   maskSecret, parseMediaInput, openTermuxPage, readBitrate, sortQueueEntries,
-} from "./utils.js?v=8";
+} from "./utils.js?v=9";
 
 const client = new RoomClient();
 const listener = new Listener(() => { refresh(); minding(); });
@@ -41,7 +41,7 @@ let away = false;
 let lateTimer = 0;
 let people = null; // veri hesabındaki kişi sayısı; dokunulana kadar dinleyenlere göre
 const AWAY_AFTER = 120_000;
-const LINK_AFTER = 75_000; // link normalde 5-20 saniyede gelir
+const LINK_AFTER = 100_000; // link normalde 40-60 saniyede gelir
 
 // ==================== AÇILIŞ ====================
 
