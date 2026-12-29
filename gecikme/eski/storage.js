@@ -31,6 +31,13 @@ export const storage = {
   getCustomStreamUrl: () => get("custom_stream_url", ""),
   setCustomStreamUrl: (v) => set("custom_stream_url", (v || "").trim()),
 
+  // "Odadan çık" dendiyse sayfa yenilenince kendiliğinden geri girilmez.
+  getAutoJoin: () => get("auto_join", "1") === "1",
+  setAutoJoin: (v) => set("auto_join", v ? "1" : "0"),
+
+  getChatSeenAt: () => Number(get("chat_seen_at", "0")) || 0,
+  setChatSeenAt: (ts) => set("chat_seen_at", String(ts || 0)),
+
   getDismissedErrorAt: () => Number(get("dismissed_error_at", "0")) || 0,
   setDismissedErrorAt: (ts) => set("dismissed_error_at", String(ts || 0)),
 
@@ -80,13 +87,16 @@ export function isValidFirebaseConfig(cfg) {
 
 /**
  * Firebase yapılandırmasını şu öncelikle yükler:
- * 1) Test amaçlı ?emulator=1 URL parametreleri
+ * 1) Test amaçlı ?emulator=1 URL parametreleri (yalnızca localhost'ta)
  * 2) Tarayıcıya manuel kaydedilen yapılandırma (localStorage)
  * 3) Kök dizindeki ./firebase-config.js dosyası
  */
 export async function resolveFirebaseConfig() {
   const params = new URLSearchParams(window.location.search);
-  if (params.get("emulator") === "1") {
+  // Yalnızca yerelde: canlı sitede açık kalsaydı hazırlanmış bir link kayıtlı oda
+  // şifresini başkasının sunucusuna gönderebilirdi.
+  const local = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  if (local && params.get("emulator") === "1") {
     const dbUrl = params.get("db") || "http://127.0.0.1:9000/?ns=demo-music-default-rtdb";
     const authHost = params.get("auth") || "127.0.0.1:9099";
     return {
