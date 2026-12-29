@@ -155,6 +155,7 @@ function whySilent({ mode, player, control, server, connected, linkLate }, strea
     if (reason) return `${reason}${nearbyHint(server)}`;
     return `İnternet linki hazırlanıyor, birkaç dakika sürebilir. ${state === "off" ? "Dinle'ye bas, gelince" : "Gelince"} ses kendiliğinden açılır.`;
   }
+  if (isIOS() && state === "off" && !listener.blocked) return "VLC ekran kapalıyken de çalar. Ses kesilirse buradan yeniden aç.";
   if (listener.blocked) return "Tarayıcı sesi kendiliğinden açtırmadı. Dinle'ye bir daha bas.";
   if (state === "off" || state === "connecting") return "";
   if (state === "held") return "Ses duraklatıldı. Dinlemeye dönünce şu anki yerden devam eder.";
@@ -189,12 +190,14 @@ function renderListen(room, streamUrl, listener) {
   // Yandaki ikinci yol: internet linki yoksa ya da tutmuyorsa. Bilgisayarda linkin kendisi açılır, hatayı tarayıcı söyler.
   let other = "";
   if (live && !here) other = own || near;
+  else if (live && isIOS()) other = streamUrl; // iPhone tarayıcı sesini ekran kapanınca kesebiliyor, VLC kesmiyor
   else if (live && stuck(listener)) other = phone ? near : streamUrl;
 
   $("listen").hidden = !live && !listener.on;
   $("btn-listen").hidden = Boolean(own) && !listener.on;
   $("btn-listen").dataset.state = listener.state;
-  setText($("listen-label"), LISTEN[listener.state]);
+  $("listen").dataset.vlc = isIOS() && here ? "first" : "";
+  setText($("listen-label"), isIOS() && here && listener.state === "off" ? "Burada dinle" : LISTEN[listener.state]);
   setText($("open-label"), phone ? "VLC'de aç" : here ? "Sekmede aç" : "Aynı Wi-Fi'da aç");
   $("btn-open-stream").hidden = !other;
   $("btn-copy-stream").hidden = !own;

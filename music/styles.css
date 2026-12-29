@@ -204,6 +204,12 @@ input::placeholder { color: #9D95BC; opacity: 1; }
 #btn-copy-stream { padding: 10px 14px; border-radius: 6px 24px 24px 6px; }
 #btn-listen { min-width: 9.6em; }
 #btn-listen:not([hidden]) ~ a { margin-left: 6px; border-radius: 24px; }
+/* iPhone: büyük düğme VLC, tarayıcı ikinci yol. */
+.listen[data-vlc="first"] { flex-wrap: wrap; justify-content: center; gap: 8px; }
+.listen[data-vlc="first"] #btn-open-stream { order: -1; margin: 0; background: var(--violet); }
+.listen[data-vlc="first"] #btn-open-stream:hover { background: var(--violet-up); }
+.listen[data-vlc="first"] #btn-listen { background: var(--field); min-width: 0; }
+.listen[data-vlc="first"] #btn-listen:hover { background: var(--field-up); }
 /* Ses neden gelmiyor: yazı sığsın diye şarkının dairesi küçülür. */
 .reach .why { flex-basis: 100%; max-width: 32em; margin-inline: auto; font-size: .95rem; line-height: 1.35; text-align: center; text-wrap: balance; }
 .player:has(.why:not([hidden])) { --why: 94px; }

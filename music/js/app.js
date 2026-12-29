@@ -215,7 +215,7 @@ function refresh() {
   $("btn-send").disabled = !room.connected;
 }
 
-const tick = () => renderProgress(room, client.now());
+const tick = () => { if (!document.hidden) renderProgress(room, client.now()); };
 
 /** Yayın açık olduğu hâlde internet linki gelmiyorsa bir süre sonra nedeni söylenir. */
 function expectLink(url) {
