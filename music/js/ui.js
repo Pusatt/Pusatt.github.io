@@ -153,6 +153,7 @@ function whySilent({ mode, player, control, server, connected, linkLate }, strea
     if (!isRecentServer(server, 3)) return "Ses şimdilik yalnızca sunucu telefonuyla aynı Wi-Fi'da açılır. Her yerden dinlemek için sunucu telefonunu bir kez güncelle.";
     const reason = NO_LINK[readBitrate(server).trouble] || (linkLate ? NO_LINK.kopuk : "");
     if (reason) return `${reason}${nearbyHint(server)}`;
+    if (isIOS() && state === "off") return "İnternet linki hazırlanıyor, birkaç dakika sürebilir. Gelince VLC düğmesi burada çıkar.";
     return `İnternet linki hazırlanıyor, birkaç dakika sürebilir. ${state === "off" ? "Dinle'ye bas, gelince" : "Gelince"} ses kendiliğinden açılır.`;
   }
   if (isIOS() && state === "off" && !listener.blocked) return "VLC ekran kapalıyken de çalar. Ses kesilirse buradan yeniden aç.";
@@ -194,7 +195,7 @@ function renderListen(room, streamUrl, listener) {
   else if (live && stuck(listener)) other = phone ? near : streamUrl;
 
   $("listen").hidden = !live && !listener.on;
-  $("btn-listen").hidden = Boolean(own) && !listener.on;
+  $("btn-listen").hidden = !listener.on && (Boolean(own) || (isIOS() && !here));
   $("btn-listen").dataset.state = listener.state;
   $("listen").dataset.vlc = isIOS() && here ? "first" : "";
   setText($("listen-label"), isIOS() && here && listener.state === "off" ? "Burada dinle" : LISTEN[listener.state]);
