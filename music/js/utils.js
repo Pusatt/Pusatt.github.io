@@ -314,7 +314,7 @@ export function copyNow(text) {
   };
   document.addEventListener("copy", put, true);
   try {
-    document.execCommand("copy");
+    done = document.execCommand("copy") && done;
   } catch {
     done = false;
   }

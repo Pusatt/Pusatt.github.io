@@ -77,7 +77,7 @@ export const PASTE_IN_TERMUX = "Termux'u uygulamalarından aç, ekrana uzun bas,
 function whereToStart(server) {
   // 1.4'ten beri Termux'u açmak da yetiyor.
   const alone = isRecentServer(server, 4) ? " Termux'u kendin açman da yeter." : "";
-  if (canShareToTermux(server)) return `Düğme komutu kopyalar ve paylaşma menüsünü açar. Menüde Termux'a dokun, yayın başlar.${alone}`;
+  if (canShareToTermux(server)) return `Düğme komutu kopyalar, açılan menüde Termux'a dokununca yayın başlar.${alone}`;
   if (isAndroid()) return `Düğme komutu kopyalar. ${PASTE_IN_TERMUX}${alone}`;
   return `Düğme komutu kopyalar. Sunucu telefonunda Termux'a yapıştır.${isRecentServer(server, 4) ? " Orada Termux'u açman da yeter." : ""}`;
 }
